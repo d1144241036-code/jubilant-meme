@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SDGs 性別平權</title>
+  <style>
+    body {
+      margin: 0;
+      padding: 0;
+      background: url('2.png') no-repeat center center/cover;
+      font-family: "Microsoft JhengHei", sans-serif;
+      overflow: hidden;
+    }
+
+    header {
+      position: absolute;
+      top: 10px;
+      left: 20px;
+      color: #fff;
+      font-size: 28px;
+      font-weight: bold;
+      text-shadow: 2px 2px 5px rgba(0,0,0,0.5);
+    }
+
+    #scoreBoard {
+      position: absolute;
+      top: 15px;
+      right: 30px;
+      color: #fff;
+      font-size: 20px;
+      text-shadow: 2px 2px 5px rgba(0,0,0,0.5);
+    }
+
+    #village {
+      position: relative;
+      width: 100vw;
+      height: 100vh;
+    }
+
+    .house {
+      position: absolute;
+      cursor: pointer;
+      transition: transform 0.3s ease;
+    }
+
+    .house:hover {
+      transform: scale(1.1);
+    }
+
+    #questionBox {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      background: rgba(255, 255, 255, 0.95);
+      border-radius: 10px;
+      box-shadow: 0 0 10px rgba(0,0,0,0.3);
+      width: 400px;
+      padding: 20px;
+      display: none;
+      text-align: center;
+    }
+
+    #resultBox {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      background: rgba(0, 0, 0, 0.75);
+      color: white;
+      padding: 30px;
+      border-radius: 10px;
+      text-align: center;
+      display: none;
+    }
+
+    button {
+      padding: 10px 20px;
+      margin: 10px;
+      border: none;
+      border-radius: 6px;
+      background-color: #2196f3;
+      color: white;
+      font-size: 16px;
+      cursor: pointer;
+    }
+
+    button:hover {
+      background-color: #0b7dda;
+    }
+  </style>
+</head>
+<body>
+  <header>SDGs 性別平權</header>
+  <div id="scoreBoard">答對題數：<span id="score">0</span>/10</div>
+
+  <div id="village"></div>
+
+  <div id="questionBox">
+    <h3 id="question"></h3>
+    <div id="options"></div>
+  </div>
+
+  <div id="resultBox">
+    <h2 id="resultMessage"></h2>
+    <button id="restartBtn">重新挑戰</button>
+    <button id="nextBtn">前往下一關</button>
+  </div>
+
+  <script>
+    const housesCount = 10;
+    const village = document.getElementById('village');
+    const questionBox = document.getElementById('questionBox');
+    const questionText = document.getElementById('question');
+    const optionsDiv = document.getElementById('options');
+    const scoreDisplay = document.getElementById('score');
+    const resultBox = document.getElementById('resultBox');
+    const resultMessage = document.getElementById('resultMessage');
+    const restartBtn = document.getElementById('restartBtn');
+    const nextBtn = document.getElementById('nextBtn');
+
+    const questions = [
+      { q: "性別平權的目標是什麼？", a: ["讓所有人享有平等機會", "只提升女性權益", "強調男性優勢"], correct: 0 },
+      { q: "哪個行為符合性別平權？", a: ["女生可以成為科學家", "男生不能哭", "只招女性員工"], correct: 0 },
+      { q: "SDGs 第5項是關於什麼？", a: ["性別平權", "消除飢餓", "保育海洋"], correct: 0 },
+      { q: "推動性別平權的主要目的？", a: ["促進公平社會", "強化傳統角色", "排除男性決策"], correct: 0 },
+      { q: "下列何者是性別刻板印象？", a: ["男生不應化妝", "女生可擔任工程師", "任何人都能領導"], correct: 0 },
+      { q: "哪個政策有助於性別平權？", a: ["同工同酬", "限制女性工作", "只補助男學生"], correct: 0 },
+      { q: "在學校中如何推動性別平權？", a: ["尊重每位同學", "只鼓勵女生發言", "男生不能參與舞蹈課"], correct: 0 },
+      { q: "女性參與決策機會應該？", a: ["與男性相同", "少於男性", "完全不參與"], correct: 0 },
+      { q: "哪個描述是錯的？", a: ["女性不適合當領導者", "男女皆可從事任何職業", "人人享有教育權"], correct: 0 },
+      { q: "何者是性別友善環境？", a: ["尊重多元性別", "排斥差異", "只為異性戀設計"], correct: 0 },
+    ];
+
+    let score = 0;
+    let answered = 0;
+
+    // 隨機生成茅草屋
+    for (let i = 0; i < housesCount; i++) {
+      const house = document.createElement('img');
+      house.src = "1.png";
+      house.className = "house";
+      house.style.width = "80px";
+      house.style.left = Math.random() * (window.innerWidth - 100) + "px";
+      house.style.top = Math.random() * (window.innerHeight - 200) + 100 + "px";
+
+      house.onclick = () => showQuestion(i);
+      village.appendChild(house);
+    }
+
+    function showQuestion(index) {
+      if (answered >= questions.length) return;
+      const q = questions[index];
+      questionBox.style.display = 'block';
+      questionText.textContent = q.q;
+      optionsDiv.innerHTML = '';
+      q.a.forEach((opt, i) => {
+        const btn = document.createElement('button');
+        btn.textContent = opt;
+        btn.onclick = () => {
+          if (i === q.correct) score++;
+          answered++;
+          scoreDisplay.textContent = score;
+          questionBox.style.display = 'none';
+          if (answered === questions.length) showResult();
+        };
+        optionsDiv.appendChild(btn);
+      });
+    }
+
+    function showResult() {
+      resultBox.style.display = 'block';
+      if (score >= 8) {
+        resultMessage.textContent = `恭喜你答對 ${score} 題！任務成功！`;
+        nextBtn.style.display = 'inline-block';
+        restartBtn.style.display = 'none';
+      } else {
+        resultMessage.textContent = `只答對 ${score} 題，再挑戰一次吧！`;
+        restartBtn.style.display = 'inline-block';
+        nextBtn.style.display = 'none';
+      }
+    }
+
+    restartBtn.onclick = () => location.reload();
+    nextBtn.onclick = () => window.location.href = 'level2.html';
+  </script>
+</body>
+</html>
