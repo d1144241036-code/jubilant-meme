@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SDGs 性別平權 - 第二關</title>
+  <style>
+    body {
+      margin: 0;
+      padding: 0;
+      background: url('3.png') no-repeat center center/cover;
+      font-family: "Microsoft JhengHei", sans-serif;
+      overflow: hidden;
+    }
+
+    header {
+      position: absolute;
+      top: 10px;
+      left: 20px;
+      font-size: 28px;
+      font-weight: bold;
+      color: white;
+      text-shadow: 2px 2px 5px rgba(0,0,0,0.5);
+    }
+
+    #scoreBoard {
+      position: absolute;
+      top: 15px;
+      right: 30px;
+      color: #fff;
+      font-size: 20px;
+      text-shadow: 2px 2px 5px rgba(0,0,0,0.5);
+    }
+
+    #map {
+      position: relative;
+      width: 100vw;
+      height: 100vh;
+    }
+
+    .issue {
+      position: absolute;
+      cursor: pointer;
+      padding: 10px;
+      background-color: rgba(255, 255, 255, 0.8);
+      border-radius: 10px;
+      box-shadow: 0 0 5px rgba(0,0,0,0.3);
+    }
+
+    #questionBox {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      background: rgba(255, 255, 255, 0.95);
+      border-radius: 10px;
+      box-shadow: 0 0 10px rgba(0,0,0,0.3);
+      width: 400px;
+      padding: 20px;
+      display: none;
+      text-align: center;
+    }
+
+    #resultBox {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      background: rgba(0, 0, 0, 0.75);
+      color: white;
+      padding: 30px;
+      border-radius: 10px;
+      text-align: center;
+      display: none;
+    }
+
+    button {
+      padding: 10px 20px;
+      margin: 10px;
+      border: none;
+      border-radius: 6px;
+      background-color: #2196f3;
+      color: white;
+      font-size: 16px;
+      cursor: pointer;
+    }
+
+    button:hover {
+      background-color: #0b7dda;
+    }
+  </style>
+</head>
+<body>
+  <header>SDGs 性別平權 - 第二關</header>
+  <div id="scoreBoard">答對題數：<span id="score">0</span>/5</div>
+
+  <div id="map"></div>
+
+  <div id="questionBox">
+    <h3 id="question"></h3>
+    <div id="options"></div>
+  </div>
+
+  <div id="resultBox">
+    <h2 id="resultMessage"></h2>
+    <button id="nextBtn">繼續遊戲</button>
+  </div>
+
+  <script>
+    const issuesCount = 5;  // 設定不平等情境數量
+    const map = document.getElementById('map');
+    const questionBox = document.getElementById('questionBox');
+    const questionText = document.getElementById('question');
+    const optionsDiv = document.getElementById('options');
+    const scoreDisplay = document.getElementById('score');
+    const resultBox = document.getElementById('resultBox');
+    const resultMessage = document.getElementById('resultMessage');
+    const nextBtn = document.getElementById('nextBtn');
+
+    const issues = [
+      { q: "在公司內部，性別薪資不平等。你應該如何應對？", a: ["向主管反映，要求同工同酬", "接受這是規則", "無所謂"], correct: 0 },
+      { q: "在學校，老師對男生和女生有不同的期望。你該怎麼辦？", a: ["提出平等的建議", "忍受這樣的對待", "直接告訴老師錯誤"], correct: 0 },
+      { q: "公司內有招聘政策只招男性員工。這樣的做法如何看待？", a: ["應該報告給主管，維護平等", "這是正常的", "不去理會"], correct: 0 },
+      { q: "性別刻板印象會限制哪些人的發展？", a: ["男生與女生皆會受到影響", "僅女生會受限", "僅男生會受限"], correct: 0 },
+      { q: "性別平權對社會發展的影響是？", a: ["促進多元化與公平的社會", "只對女性有益", "對男性不公平"], correct: 0 },
+    ];
+
+    let score = 0;
+    let answered = 0;
+
+    // 隨機生成情境
+    for (let i = 0; i < issuesCount; i++) {
+      const issue = document.createElement('div');
+      issue.className = 'issue';
+      issue.textContent = `情境 ${i + 1}`;
+      issue.style.left = Math.random() * (window.innerWidth - 150) + 'px';
+      issue.style.top = Math.random() * (window.innerHeight - 150) + 'px';
+      issue.onclick = () => showQuestion(i);
+      map.appendChild(issue);
+    }
+
+    function showQuestion(index) {
+      if (answered >= issues.length) return;
+      const issue = issues[index];
+      questionBox.style.display = 'block';
+      questionText.textContent = issue.q;
+      optionsDiv.innerHTML = '';
+      issue.a.forEach((opt, i) => {
+        const btn = document.createElement('button');
+        btn.textContent = opt;
+        btn.onclick = () => {
+          if (i === issue.correct) score++;
+          answered++;
+          scoreDisplay.textContent = score;
+          questionBox.style.display = 'none';
+          if (answered === issues.length) showResult();
+        };
+        optionsDiv.appendChild(btn);
+      });
+    }
+
+    function showResult() {
+      resultBox.style.display = 'block';
+      if (score >= 4) {
+        resultMessage.textContent = `恭喜你答對 ${score} 題！任務成功！`;
+      } else {
+        resultMessage.textContent = `只答對 ${score} 題，再挑戰一次吧！`;
+      }
+    }
+
+    nextBtn.onclick = () => window.location.href = 'level3.html'; // 返回首頁
+
+  </script>
+</body>
+</html>
